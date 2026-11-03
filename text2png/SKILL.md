@@ -38,7 +38,7 @@ Style × Chart 可自由组合。风格只改配色/字体/质感，不改布局
 | `--bg <color>` | 留白区背景色（可选：缺省自动读 HTML 的 `:root{--bg}`，读不到回退 `#ffffff`） |
 | `--width <px>` | 视口宽度（默认 860；横向流程图可用 960） |
 | `--padding <px>` | 四周留白（默认 32） |
-| `--dpr <1-4>` | 截图倍率（默认 4） |
+| `--dpr <1-4>` | 截图倍率（默认 4）。内容渲染高度（`内容高 × dpr`）超过 16000px 时脚本会自动降低 dpr 并提示，避免 Chrome headless 渲染表面上限导致的底部白色伪影带 |
 | `--format png\|webp` | 输出格式（默认 png） |
 
 ## Script Directory
@@ -196,7 +196,7 @@ bun "${SKILL_DIR}/scripts/screenshot.ts" \
 - HTML 里若用 Google Fonts 外链需要能访问外网；内网/离线时字体会静默回退，中文排版会变，建议关键场景改本地字体
 - 无需 ImageMagick，无需 Playwright，无需额外下载浏览器
 
-**默认 padding**：32px 四周均匀留白。
+**默认 padding**：32px 四周均匀留白。截图脚本会自动把 `.wrap` 水平居中（`margin:auto`）并让上下留白保持 pad，HTML 无需自己写 margin 来居中；若 `.wrap` 未设 `margin:0 auto`，脚本也会兜底，不再出现内容贴左、上方留白被裁成 0 的情况。
 
 **Background color**：不需要手动传 `--bg` —— 脚本自动读取 HTML `:root{--bg}` 作为留白底色（生成 HTML 时务必写入该变量，值见 `references/style-tokens.md` 的 bg 列）。仅当需要覆盖自动值时才传 `--bg <color>`。
 

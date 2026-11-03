@@ -197,6 +197,16 @@ async function screenshot(args: CliArgs): Promise<void> {
       document.documentElement.style.backgroundColor = c;
     }, bg);
 
+    // 自动居中 + 四周均匀留白：不依赖 HTML 作者是否写了 margin。
+    // 水平：margin:auto 让 .wrap 在足够宽的视口里居中；
+    // 垂直：margin-top=pad 保证 box.y >= pad，clip 的 max(0, …) 不会把上方留白
+    // 钳成 0，于是上/下/左/右留白都为 pad（此前内容贴左上、右下方多出 pad 的偏移）。
+    await page.evaluate((pad: number) => {
+      const el = (document.querySelector(".wrap") || document.body) as HTMLElement;
+      el.style.margin = `${pad}px auto 0`;
+    }, pad);
+    await waitForStableSize(page, 1500);
+
     // Phase 2: 测量 → 调视口高度 → 复测；最多 3 轮
     let clip = { x: 0, y: 0, width: generousW, height: 400 };
     for (let pass = 0; pass < 3; pass++) {
@@ -223,6 +233,24 @@ async function screenshot(args: CliArgs): Promise<void> {
         break;
       }
       if (pass === 2) console.error("[warn] 调整视口后内容尺寸仍变化，按最后一轮结果截图");
+    }
+
+    // Chrome headless 渲染表面高度有限（约 16384 物理像素）：dpr 大 + 内容高时，
+    // 超过上限的底部区域会被渲染成白色伪影带。clip 是 CSS 像素、与 dpr 无关，
+    // 因此只需在截图前按安全上限重设 dpr 并重设视口，输出物理尺寸 = clip × 新 dpr。
+    const MAX_RENDER_H = 16000;
+    let finalDpr = args.dpr;
+    if (clip.height * args.dpr > MAX_RENDER_H) {
+      finalDpr = Math.max(1, Math.floor(MAX_RENDER_H / clip.height));
+      console.error(
+        `[warn] 内容渲染高度 ${Math.round(clip.height * args.dpr)}px 超出 headless 渲染上限 ${MAX_RENDER_H}px，dpr 自动从 ${args.dpr} 降至 ${finalDpr}`,
+      );
+      await page.setViewport({
+        width: Math.max(generousW, Math.ceil(clip.x + clip.width + 10)),
+        height: Math.ceil(clip.y + clip.height + 10),
+        deviceScaleFactor: finalDpr,
+      });
+      await waitForStableSize(page, 1500);
     }
 
     await page.screenshot({
