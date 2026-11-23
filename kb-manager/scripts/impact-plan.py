@@ -21,8 +21,11 @@ PATH_EXTENSIONS = (
 )
 PATH_TOKEN = re.compile(
     rf"(?<![\w./:-])(?:[A-Za-z0-9_.-]+:)?"
-    rf"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:{PATH_EXTENSIONS})"
-    r"(?:/\*\*)?(?![\w./-])"
+    rf"(?:"
+    rf"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:{PATH_EXTENSIONS})(?:/\*\*)?"
+    rf"|(?:[A-Za-z0-9_.-]+/)+(?:\*\*|\*)?"
+    rf")"
+    r"(?![\w./-])"
 )
 CODE_SPAN = re.compile(r"`([^`\n]+)`")
 MARKDOWN_TARGET = re.compile(r"\]\(([^)#\s]+)")
