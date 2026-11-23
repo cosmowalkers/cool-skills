@@ -18,12 +18,12 @@ metadata:
 5. **中文正文，英文类型前缀。** 和项目现有习惯保持一致。
 6. **不加工具署名。** 除非用户明确要求，不追加 `Generated with ...` / `Co-Authored-By: ...` 之类的水印。
 7. **不夹带。** 提交只含本组改动，不顺手格式化无关文件、不顺手改无关 imports。
-8. **gitlink 改动禁止提交，`ignore=all` 的漂移例外处理。** 提交前必跑
-   `git diff --cached --raw | grep 160000`，出现 `160000` 即暂存区含子模块指针（gitlink）改动——命中直接停止、报告用户，不执行
-   commit。若子模块在 `.gitmodules` 中已配置 `ignore = all`，工作区指针漂移（`git submodule status` 带 `+` 前缀）只需提醒用户，
-   不阻塞主仓提交，也不要把漂移后的 gitlink 加入暂存区或提交；子仓版本只按 `.gitmodules` 配置的分支更新，不以当前漂移的
-   commit 更新主仓指针。未配置 `ignore = all` 的子模块仍按普通漂移处理，先停下说明，禁止用 `git add -A` / `git add -u`
-   整批夹带。
+8. **正确的 gitlink 可以提交，错误的 gitlink 禁止提交。** 提交前必须识别暂存区中的
+   `160000` gitlink 改动，并逐个核对：它是否属于当前任务、目标 commit 是否存在于子仓远端目标分支、
+   `.gitmodules` 声明分支与子仓实际分支是否一致，以及更新过程是否覆盖或丢失子仓本地修改。核对通过的 gitlink
+   可以随本次任务提交；来源不明、只存在本地、指向错误分支、落后于已确认目标 commit、把无关工作区漂移带入提交，
+   或无法确认来源的 gitlink 必须从暂存区移除并停止提交。`.gitmodules` 的 `ignore = all` 只影响工作区漂移的显示，
+   不会豁免错误 gitlink 的校验。禁止用 `git add -A` / `git add -u` 整批夹带。
 
 ### 别人这么催，也不破例
 
@@ -93,10 +93,15 @@ metadata:
 
 1. **确认授权**：没授权就只出方案不落地（铁律 1）。
 2. **gitlink 校验（硬性，先于一切）**：
-   - `git diff --cached --raw | grep 160000`：命中 = 暂存区有 gitlink 改动 → **禁止提交**，停下报告用户（铁律 8）。
-   - `git submodule status` 带 `+` 前缀 = 工作区子模块指针漂移。先核对该子模块在 `.gitmodules` 是否配置
-     `ignore = all`：已配置时提醒用户但继续主仓提交流程，不暂存、不提交该 gitlink；未配置时先停下说明，禁止用
-     `git add -A` / `git add -u` 整批暂存。
+   - 用 `git diff --cached --raw | grep 160000` 找出暂存区中的 gitlink 改动；没有 gitlink 时按普通文件流程继续。
+   - 对每个 gitlink 比较旧值、新值和子仓当前 `HEAD`，确认新值就是本次任务要接入的 commit，而不是顺手带入的本地漂移。
+   - 在子仓执行 `git branch --show-current`、`git status --short`、`git ls-remote origin <目标分支>`，确认
+     `.gitmodules` 的期望分支、子仓实际分支和远端目标分支一致；若使用 detached HEAD，必须确认该 commit
+     是远端目标分支已验证的 head。
+   - 确认子仓工作树没有因切换 commit 被覆盖或丢失本地修改；有未提交修改时不得 reset、checkout 覆盖，只有在目标
+     commit 已安全落位且本地修改明确不属于本次 gitlink 提交时才能继续。
+   - `git submodule status` 带 `+` 只表示工作区指针与主仓记录不一致，不能单独判定正确或错误；即使配置了
+     `ignore = all`，也必须完成上述来源和分支校验。无法证明新 gitlink 正确时，先从暂存区移除并停止提交。
 3. **盘点**：`git status --short` + `git diff --stat`，看清哪些改了、哪些是新增/删除。
 4. **归组**：给每个文件打意图标签，标出「一个文件含多种意图」的跨组文件。
 5. **定顺序与条数**，把方案（每条的类型 + 目的 + 涉及文件）先给用户过一遍（用户要求过目时）。
@@ -105,13 +110,14 @@ metadata:
    - 跨组文件：`git diff -U3 -- <file> > /tmp/part.patch`，删掉不属于本组的 hunk，再 `git apply --cached /tmp/part.patch`
    - 新增文件：`git add <file>`——`git diff` 看不到未跟踪文件
 7. **写 message**：严格按上面格式，四件套不要省。
-8. **提交前终检**：`git diff --cached --raw | grep 160000` 再次确认无 gitlink 改动；命中则禁止提交、停下报告。
+8. **提交前终检**：再次运行 `git diff --cached --raw | grep 160000`。若存在 gitlink，逐项复核新 commit、
+   远端目标分支和 `.gitmodules` 分支配置均已记录且一致；正确的 gitlink 可以提交，任何一项无法验证或不正确则禁止提交。
 9. **提交并核对**：`git show --stat HEAD` 只能出现本组文件；有 lint 钩子（lint-staged 等）时，提交后复查 `git status`，防止钩子改写文件后漏提交。
 10. **全部提交后总核对**：`git status --short` 应干净；`git diff <拆分前基线> HEAD --stat` 应等于拆分前的总改动。
 
 **push 单独授权**，推送前确认分支名与远端。
 
-### gitlink 校验（禁止提交；`ignore=all` 漂移不阻塞主仓提交）
+### gitlink 校验（正确的可提交，错误的禁止提交）
 
 子模块在主仓里的记录是一个 gitlink（mode `160000`），它的指针变化有两种形态：
 
@@ -119,18 +125,43 @@ metadata:
 - **未暂存漂移**：`.gitmodules` 配了 `ignore = all` 时，`git status` / `git diff` 全都不显示，
   `git submodule status` 出现 `+` 前缀，`git ls-tree HEAD <path>` 与
   `git -C <path> rev-parse HEAD` 不一致。此时只提醒用户有漂移，不阻塞主仓提交，也不把当前
-  gitlink 纳入提交；子仓后续更新以 `.gitmodules` 配置的分支为准。
+  gitlink 纳入提交，除非该漂移正是当前任务要接入且已经核对为正确 gitlink。
 
-**已暂存的 gitlink 改动一律禁止提交**（铁律 8）。提交前必跑：
+#### 允许提交的 gitlink
+
+满足以下条件时，gitlink 改动可以提交：
+
+1. 新 commit 属于当前任务，且已明确要由主仓消费；
+2. 新 commit 已存在于子仓远端目标分支，或已由用户明确授权提交到该分支；
+3. `.gitmodules` 的 `branch`、子仓当前分支和远端目标分支相互一致；detached HEAD 需要额外验证 commit 来源；
+4. 子仓工作树中的已有修改未被覆盖或丢失，且这些修改未被主仓 gitlink 提交夹带；
+5. 主仓暂存区只包含预期 gitlink 和本次提交的其他相关改动。
+
+#### 禁止提交的 gitlink
+
+以下情况必须禁止提交，并先移除对应暂存项：
+
+- 新 commit 只存在于本地，无法确认已推送或来源；
+- 新 commit 不在 `.gitmodules` 声明的目标分支，或主仓和子仓分支不一致；
+- 新 commit 是无关任务、错误仓库、错误分支或未经确认的本地工作区漂移；
+- 切换子仓时会覆盖、丢失或混入子仓已有本地修改；
+- 无法通过远端 ref、子仓日志或任务上下文确认新旧 gitlink 的变更意图。
+
+提交前必跑：
 
 ```bash
-git diff --cached --raw | grep 160000   # 命中 = 暂存区有 gitlink 改动 → 停止，禁止提交
-git submodule status                    # 带 + 前缀 = 工作区指针漂移；ignore=all 时提醒但不阻塞，否则停止
+git diff --cached --raw | grep 160000   # 列出暂存区 gitlink，逐项校验新旧 object
+git submodule status                    # 查看工作区是否漂移
+git config -f .gitmodules --get-regexp 'submodule\..*\.branch'
+git -C submodules/<name> branch --show-current
+git -C submodules/<name> status --short
+git -C submodules/<name> ls-remote origin 'refs/heads/<目标分支>'
 ```
 
-命中已暂存 gitlink 后：停下、报告用户，不执行 commit。对于 `ignore = all` 的未暂存漂移，
-只报告漂移状态并继续主仓提交流程；不要代为更新或提交 gitlink。子仓指针的更新按
-`.gitmodules` 配置的分支单独处理，避免把本地漂移的 commit 当成主仓版本更新。
+命中已暂存 gitlink 后：先完成逐项核对。核对通过则按普通提交流程继续，并在 commit message 的
+`【改动范围】` 中明确列出同步的子仓和 commit；核对不通过则从暂存区移除该 gitlink，报告具体原因，
+不执行 commit。对于 `ignore = all` 的未暂存漂移，仍需区分它是已验证的任务更新还是无关本地漂移，
+不能仅凭 `ignore = all` 自动放行。
 
 ## 常见错误
 
@@ -139,8 +170,9 @@ git submodule status                    # 带 + 前缀 = 工作区指针漂移�
 - message 只有标题、没有四件套，或四件套写成「优化代码」这种废话
 - 跨组文件整文件 `add`，把别的意图一起带进来
 - 忘了 `git add` 未跟踪的新文件
-- 暂存区有 gitlink 改动还照常提交（提交前必须 `git diff --cached --raw | grep 160000`，命中即禁止提交）
-- 把 `ignore = all` 子模块的本地漂移误判为主仓改动而阻塞提交，或把漂移后的 gitlink 主动加入不相干的提交
+- 未核对 gitlink 来源就直接提交，或把正确的 gitlink 一律误判为禁止提交
+- 把错误 gitlink、无关本地漂移或错误分支的子模块指针带入提交
+- 把 `ignore = all` 当成 gitlink 正确性的豁免条件
 - 仓库有 `ignore = all` 的子模块，`git status` 看着干净就以为没有漂移（`git status` / `git diff` 都不会提示，必须用
   `git submodule status` 核对，并按 `.gitmodules` 的分支规则处理后续更新）
 - 没跑验证就写「已验证」
