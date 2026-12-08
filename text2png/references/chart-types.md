@@ -35,7 +35,7 @@ Content signals → recommended chart type + default style.
 | 数字、指标、统计、报表、KPI、监控、数据 | dashboard | glass |
 | 计划、排期、进度、甘特、任务、sprint、周期 | gantt | warm |
 | 团队、汇报、层级、组织、部门、架构(人员) | org-chart | swiss |
-| 转化、漏斗、筛选、销售、留存、用户旅程 | funnel | dracula |
+| 转化、漏斗、筛选、销售、留存、用户旅程 | funnel | cyberpunk |
 | 思维导图、脑图、发散、分支、关联、拆解、知识整理 | mind-map | paper |
 | 矩阵、象限、四格、SWOT、优先级、二维分类 | matrix | swiss |
 | 看板、状态、待办、进行中、已完成、backlog | kanban | glass |
@@ -98,20 +98,20 @@ All styles work with all chart types, but some combinations are particularly eff
 | Chart Type | Best Styles | Avoid |
 |------------|-------------|-------|
 | flowchart | warm, paper, editorial | - |
-| comparison | swiss, warm, glass, ocean | psychedelic (too busy for comparison) |
-| timeline | editorial, warm, paper | - |
-| architecture | midnight, glass, swiss, ocean | paper (too casual) |
-| dashboard | glass, midnight, dracula, ocean | paper |
-| gantt | warm, swiss, editorial, ocean | psychedelic |
-| org-chart | swiss, warm, glass, ocean | psychedelic |
-| funnel | dracula, glass, cyberpunk | paper, swiss (too flat) |
-| mind-map | paper, warm, macaron | industrial (too rigid) |
-| matrix | swiss, ocean, warm | psychedelic, paper |
+| comparison | swiss, warm, glass, ocean, graphite | memphis, riso (print noise competes with rows) |
+| timeline | editorial, warm, paper, botanical | - |
+| architecture | blueprint, midnight, glass, swiss, ocean | paper (too casual) |
+| dashboard | glass, midnight, graphite, blueprint, ocean | paper |
+| gantt | warm, swiss, editorial, ocean, graphite | riso (halftone clashes with bars) |
+| org-chart | swiss, warm, glass, ocean, bauhaus | memphis (too playful for hierarchy) |
+| funnel | cyberpunk, graphite, glass | paper, swiss (too flat) |
+| mind-map | paper, memphis, macaron, botanical | industrial (too rigid) |
+| matrix | swiss, ocean, warm, bauhaus | riso, paper |
 | kanban | glass, warm, midnight, ocean | paper |
-| checklist | warm, swiss, ocean | psychedelic |
-| quote-card | editorial, paper, glass, neo-chinese | industrial (too dry for quotes) |
-| sequence | midnight, glass, swiss, terminal | paper (dashed lifelines get noisy) |
-| swimlane | ocean, glass, warm, swiss | psychedelic (lane grid gets busy) |
+| checklist | warm, swiss, ocean, bauhaus | cyberpunk (glare on long lists) |
+| quote-card | editorial, paper, botanical, neo-chinese, riso | industrial (too dry for quotes) |
+| sequence | blueprint, midnight, glass, terminal | paper (dashed lifelines get noisy) |
+| swimlane | ocean, glass, warm, swiss, blueprint | memphis (lane grid gets busy) |
 
 These are recommendations, not restrictions. User preference always takes priority.
 

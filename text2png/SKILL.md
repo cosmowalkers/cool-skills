@@ -1,6 +1,6 @@
 ---
 name: text2png
-description: 将文字描述转化为有设计感的 HTML 可视化图表并自动截图输出 PNG，支持 15 种图表类型（流程、时序、泳道、对比、时间线、架构、数据看板、甘特图、组织、漏斗、思维导图、矩阵、看板、清单、金句）和 18 种视觉风格。两大触发场景看语义意图：① 生成图表——"画个图/做个图/出张图/可视化一下"或直接点名图表类型（流程图、时序图、泳道图、对比表、数据看板、思维导图等）；② 浏览预览——仅当表述明确指向本技能的 demo/风格目录时才触发，如"查看画图demo/打开text2png的demo/看看图表demo/demo里有什么风格/有哪些图表类型"；脱离上下文的泛化说法（单独的"查看demo/打开demo/看看效果/预览"等，未提及画图、图表、text2png、风格）不触发本技能，防止误触。注意：本技能只产出结构化图表/信息图，不处理照片、插画、艺术创作等创意位图。
+description: 将文字描述转化为有设计感的 HTML 可视化图表并自动截图输出 PNG，支持 15 种图表类型（流程、时序、泳道、对比、时间线、架构、数据看板、甘特图、组织、漏斗、思维导图、矩阵、看板、清单、金句）和 20 种视觉风格。两大触发场景看语义意图：① 生成图表——"画个图/做个图/出张图/可视化一下"或直接点名图表类型（流程图、时序图、泳道图、对比表、数据看板、思维导图等）；② 浏览预览——仅当表述明确指向本技能的 demo/风格目录时才触发，如"查看画图demo/打开text2png的demo/看看图表demo/demo里有什么风格/有哪些图表类型"；脱离上下文的泛化说法（单独的"查看demo/打开demo/看看效果/预览"等，未提及画图、图表、text2png、风格）不触发本技能，防止误触。注意：本技能只产出结构化图表/信息图，不处理照片、插画、艺术创作等创意位图。
 metadata:
   short-description: 文字转结构化信息图并导出 PNG，含 demo 预览挑选
 ---
@@ -23,7 +23,7 @@ metadata:
 
 | Option | Values |
 |--------|--------|
-| `--style` | warm (default), editorial, macaron, brutalist, ocean, paper, art-nouveau, swiss, psychedelic, flat, glass, cyberpunk, midnight, dracula, neo-chinese, terminal, cosmic, industrial |
+| `--style` | warm (default), editorial, macaron, brutalist, ocean, paper, art-nouveau, swiss, glass, bauhaus, riso, botanical, memphis, cyberpunk, midnight, neo-chinese, terminal, industrial, blueprint, graphite |
 | `--chart` | auto (default), sequence, swimlane, flowchart, comparison, timeline, architecture, dashboard, gantt, org-chart, funnel, mind-map, matrix, kanban, checklist, quote-card |
 | `--output` | 输出目录路径（默认当前目录） |
 
@@ -65,7 +65,7 @@ If the user hasn't provided the following, **ask these two questions in one go**
 
 **Question 1 — Style** (skip if user already specified):
 ```
-风格偏好？18 套可选：
+风格偏好？20 套可选：
 ☀️ 亮色
   warm — 暖橙报告（默认）
   editorial — 杂志排版，冷白底 + 红黑高对比
@@ -75,18 +75,20 @@ If the user hasn't provided the following, **ask these two questions in one go**
   paper — 手绘涂鸦，歪斜卡片手写风
   art-nouveau — 新艺术运动，鼠尾草绿曲线
   swiss — 瑞士国际，极简格栅黑白
-  psychedelic — 迷幻风格，渐变彩虹
-  flat — 扁平设计，纯色块
   glass — 玻璃拟态，亮色毛玻璃
+  bauhaus — 包豪斯几何，三原色 + 黑色描边
+  riso — 孔版印刷，粉蓝叠印 + 网点
+  botanical — 植物图鉴，墨绿 + 黄铜 + 叶形圆角
+  memphis — 孟菲斯波普，几何碎片底纹 + 粗黑描边卡片
 
 🌙 暗色
   cyberpunk — 赛博朋克，霓虹扫描线
   midnight — 午夜蓝调，蓝黑 + 金色
-  dracula — 德古拉暗紫，荧光粉绿
   neo-chinese — 新中式，朱砂赤金黛蓝
   terminal — 终端黑客，CRT 绿字
-  cosmic — 深空星云，太空紫蓝
   industrial — 工业金属，铁灰 + 橙色警示
+  blueprint — 工程蓝图，深蓝网格 + 白线标注
+  graphite — 石墨高级灰，中性深灰 + 钢蓝
 （不确定的话我根据内容推荐）
 ```
 
@@ -118,7 +120,7 @@ Split the two decisions — they have different owners:
 
 ### Showing the catalogue (the bundled demo)
 
-`demo/index.html` is the full 15 forms × 18 styles matrix (270 previews, filterable by form or style, click any image to zoom). Open it when the user asks what styles/forms exist, wants to pick a look, or when you're unsure about their taste:
+`demo/index.html` is the full 15 forms × 20 styles matrix (300 previews, filterable by form or style, click any image to zoom). Open it when the user asks what styles/forms exist, wants to pick a look, or when you're unsure about their taste:
 
  **Auto-open rule:** Only when the user's request explicitly points at this skill's demo or style catalogue — e.g. `查看画图demo`、`打开text2png的demo`、`看看图表demo`、`demo里有什么风格`、`有哪些图表类型`，or the session context is already clearly about text2png chart generation — **directly execute** `open "${SKILL_DIR}/demo/index.html"` (or `xdg-open` on Linux) without asking for confirmation. A generic `查看demo`/`打开demo`/`看看效果` with no drawing/chart/text2png/style context is NOT a trigger: it most likely refers to something else in the user's project — don't open this demo for it.
 
@@ -132,7 +134,7 @@ Rules that keep this helpful instead of annoying:
 1. **On demand, not by default.** Don't launch a browser for every request — only when they ask, or when you're genuinely uncertain about the style.
 2. **用户明确指向画图 demo 时自动打开。** 只有带指向性的表述（「查看画图demo」「打开text2png的demo」「看看图表demo/风格」，或当前会话上下文明确在做 text2png 图表）才算显式请求——直接执行 `open` 命令，然后告诉用户 demo 已打开。无上下文的泛化「查看demo/打开demo」不适用本条，不要据此打开 demo，以免误触。
 3. **Always pair it with text.** Say in one line what you opened, and list the 18 styles with a 3-5 word trait each (e.g. `warm` 暖色报告 / `midnight` 午夜蓝调 / `editorial` 杂志排版). Remote shells and headless environments have no browser — the flow must still work.
-4. **Prefer 2-3 candidates over the full menu.** The 270-grid answers "what exists", not "what should I use". Recommend first, expand only if they want to browse.
+4. **Prefer 2-3 candidates over the full menu.** The 300-grid answers "what exists", not "what should I use". Recommend first, expand only if they want to browse.
 5. **Anchor the style.** Once a style is chosen (by the user or by your recommendation), keep it for the rest of the session/document so a set of charts looks consistent — switch only when asked.
 6. **Never block on it.** If they don't care about style, pick the recommended one for that form (see the auto-selection matrix) and move on.
 
@@ -223,7 +225,7 @@ Done!
 | 数字、指标、统计、报表 | dashboard | glass |
 | 计划、排期、进度、甘特 | gantt | warm |
 | 团队、汇报、层级、组织 | org-chart | swiss |
-| 转化、漏斗、筛选、销售 | funnel | dracula |
+| 转化、漏斗、筛选、销售 | funnel | cyberpunk |
 | 思维导图、脑图、发散、分支 | mind-map | paper |
 | 矩阵、象限、SWOT、优先级 | matrix | swiss |
 | 看板、状态、待办、进行中 | kanban | glass |
@@ -241,7 +243,7 @@ When unable to determine style, default to **warm**.
 
 ## Style Overview
 
-18 套风格的色调与视觉要点见上文 Step 1 的风格菜单（正文只保留那一份）；每套风格的 bg / 字体 / CSS vars / 专属 CSS 见 `references/style-tokens.md`。
+20 套风格的色调与视觉要点见上文 Step 1 的风格菜单（正文只保留那一份）；每套风格的 bg / 字体 / CSS vars / 专属 CSS 见 `references/style-tokens.md`。
 
 **All styles share the same layout principle**: compact, symmetric, full. Style only controls visual appearance (colors, fonts, textures, effects).
 
@@ -284,10 +286,10 @@ If found, load before Step 1. Extension content overrides defaults.
 Detailed templates and guidelines in `references/` directory:
 - `design-philosophy.md` — Aesthetic principles and design rules
 - `chart-types.md` — Chart type selection framework
-- `style-tokens.md` — 18 套风格的 token 速查（bg / fonts / CSS vars / 专属 CSS），由 `tools/build-style-tokens.py` 从 `tools/_content.py` 自动生成
+- `style-tokens.md` — 20 套风格的 token 速查（bg / fonts / CSS vars / 专属 CSS），由 `tools/build-style-tokens.py` 从 `tools/_content.py` 自动生成
 - `charts/` — Detailed chart type layouts (HTML structure, CSS patterns)
 
 Preview & tooling:
-- `demo/index.html` — 15 forms × 18 styles full-matrix preview (270 张, filterable, click to zoom); open on demand, not for every request
+- `demo/index.html` — 15 forms × 20 styles full-matrix preview (300 张, filterable, click to zoom); open on demand, not for every request
 - `tools/build-gallery.py` — regenerate the demo / any matrix (`all` / `light` / `embed` / `--only`)
 - `tools/build-style-tokens.py` — 修改 `_content.py` 的 STYLES 后重新生成 `references/style-tokens.md`
