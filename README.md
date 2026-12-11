@@ -7,6 +7,7 @@ Agent 技能集合（Claude Code / Codex 通用）。每个目录是一个独立
 | [text2png](text2png/README.md) | 把一段文字变成有设计感的图表 PNG：15 种图表形式 × 18 种视觉主题 = 270 种组合，附全矩阵演示页 |
 | [image-tools](image-tools/README.md) | 图片工具箱（已落地网页图片优化）：压尺寸、按需转 WebP/AVIF（默认保持原格式）、按显示比例裁剪，并用清晰度 + 解码内存指标验证"没压糊"；自带 87 个用例 |
 | [commit-message](commit-message/README.md) | 提交规范：commit message 固定带修改目的 / 影响范围 / 改动范围 / 测试建议，并按"可独立回滚"把混合改动拆成多条提交 |
+| [pyramid-doc](pyramid-doc/README.md) | 金字塔原理结构化内容写作/重构：结论先行 + SCQA + MECE 骨架 + 章节结论句，默认交付飞书文档，支持切换其他载体 |
 
 ## 安装
 
@@ -15,7 +16,7 @@ skill 本体就是目录，软链到 Agent 的 skills 目录即可，改完立�
 ```bash
 git clone git@github.com:cosmowalkers/cool-skills.git
 cd cool-skills
-for s in text2png image-tools commit-message; do
+for s in text2png image-tools commit-message pyramid-doc; do
   ln -sfn "$PWD/$s" ~/.claude/skills/"$s"   # Claude Code
   ln -sfn "$PWD/$s" ~/.codex/skills/"$s"    # Codex
 done
@@ -26,7 +27,7 @@ Windows（PowerShell）：建软链要管理员权限或开发者模式，直接
 ```powershell
 git clone git@github.com:cosmowalkers/cool-skills.git
 cd cool-skills
-foreach ($s in 'text2png','image-tools','commit-message') {
+foreach ($s in 'text2png','image-tools','commit-message','pyramid-doc') {
   Copy-Item -Recurse -Force ".\$s" "$env:USERPROFILE\.codex\skills\$s"    # Codex
   Copy-Item -Recurse -Force ".\$s" "$env:USERPROFILE\.claude\skills\$s"   # Claude Code
 }
@@ -65,6 +66,16 @@ foreach ($s in 'text2png','image-tools','commit-message') {
 它还会把混在一起的改动按「能否独立回滚」拆成多条提交；同一文件跨多类改动时按 hunk 拆，不会整文件带过去。
 
 能做什么、怎么用：见 [commit-message/README.md](commit-message/README.md)。
+
+## pyramid-doc
+
+金字塔原理结构化内容写作与重构。装完后一句话说需求即可，例如「按金字塔原理给这个项目写份工程介绍」，或把不满意的稿子丢给它说「太乱了，重写」。
+
+它会先一轮三问定位读者和用途（每题带推荐答案），再按「塔尖结论 → SCQA 序言 → MECE 骨架 → 章节结论句 → 自检裁剪」组织内容；
+重构已有文档时先诊断死因（审计腔 / 没主线 / 罗列不概括 / 结论后置 / 零配图），保留事实只换文体。
+未指定格式时默认交付飞书文档；用户指定 Word、TXT、Markdown 或其他格式时，只调整表达层，不改变内容结构。
+
+方法论与自检清单：见 [pyramid-doc/README.md](pyramid-doc/README.md)。
 
 ## 本地开发辅助
 
