@@ -1,0 +1,6 @@
+{
+  "eval_id": 1,
+  "eval_name": "eval-1-fresh-project-intro",
+  "prompt": "我们组做了一个内部 CLI 工具，能把设计稿自动转成 React 组件，用了半年了，帮我在 docs/ 下写一份项目介绍，给新入职的同事看",
+  "assertions": []
+}

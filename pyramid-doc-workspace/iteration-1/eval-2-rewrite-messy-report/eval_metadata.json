@@ -1,0 +1,6 @@
+{
+  "eval_id": 2,
+  "eval_name": "eval-2-rewrite-messy-report",
+  "prompt": "这份调研报告写得太乱了，20 多页全是材料堆砌，结论藏在最后，老板根本看不下去。按金字塔原理帮我重写，原稿在 ./research-draft.md",
+  "assertions": []
+}
